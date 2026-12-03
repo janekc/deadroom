@@ -1,0 +1,11 @@
+/target
+/worker/build
+/worker/public/*.wasm
+/worker/public/*.js
+!/worker/public/net_bridge.js
+/worker/node_modules
+/worker/.wrangler
+# analysis artifacts derived from the original (copyrighted) game — keep local
+/assets/original/
+/decompiled/
+__pycache__/

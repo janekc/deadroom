@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DEADGRID</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <style>
+    html, body, canvas { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      position: absolute; background: #07080a; z-index: 0; }
+    canvas:focus { outline: none; }
+  </style>
+</head>
+<body>
+  <canvas id="glcanvas" tabindex="1"></canvas>
+  <!-- macroquad's bundled quad-net plugin assigns this global; declare it for strict mode -->
+  <script>
+    var register_plugin;
+    (function () {
+      var OrigAC = window.AudioContext || window.webkitAudioContext;
+      if (!OrigAC) return;
+      var contexts = [];
+      function WrappedAC(opts) {
+        var ctx = opts !== undefined ? new OrigAC(opts) : new OrigAC();
+        contexts.push(ctx);
+        return ctx;
+      }
+      WrappedAC.prototype = OrigAC.prototype;
+      if (window.AudioContext) window.AudioContext = WrappedAC;
+      if (window.webkitAudioContext) window.webkitAudioContext = WrappedAC;
+      function resumeAll() {
+        for (var i = 0; i < contexts.length; i++) {
+          if (contexts[i].state === "suspended") contexts[i].resume().catch(function () {});
+        }
+      }
+      window.addEventListener("pointerdown", resumeAll, true);
+      window.addEventListener("keydown", resumeAll, true);
+      window.addEventListener("touchend", resumeAll, true);
+    })();
+  </script>
+  <script src="mq_js_bundle.js"></script>
+  <script src="net_bridge.js"></script>
+  <script>
+    load("client.wasm");
+    var c = document.getElementById("glcanvas");
+    c.focus();
+    c.addEventListener("mousedown", function () { c.focus(); });
+    c.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+// Cloudflare Worker + Durable Object for online rooms (SPEC §3, §4.3).
+// `npx wrangler dev` runs the build command (worker-build compiles this crate to wasm and writes
+// build/index.js + build/index_bg.wasm), then serves the API and the static client from ./public.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "deadgrid",
+  "main": "build/index.js",
+  "compatibility_date": "2026-11-20",
+  "build": {
+    "command": "worker-build --release",
+    // the server embeds the simulation, so sim changes rebuild it too
+    "watch_dir": ["./src", "../crates/sim/src", "../crates/sim/maps"]
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

@@ -1,0 +1,10 @@
+[package]
+name = "netcheck"
+description = "End-to-end check of the online backend (worker/) over real WebSockets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sim = { path = "../sim" }
+tungstenite = "0.30.0"
