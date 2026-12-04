@@ -550,27 +550,6 @@ impl World {
     }
 
     // ------------------------------------------------------------------ player
-    fn keep_distance(&self, t: &Thing, slot: u8, delta: &mut V3) {
-        if self.settings.mode != Mode::Coop {
-            return;
-        }
-        let o = 1 - slot as usize;
-        let Some(other) = self.player(o) else { return };
-        if other.dead() {
-            return;
-        }
-        let dx0 = (other.pos.x - t.pos.x).abs();
-        let dx1 = (other.pos.x - (t.pos.x + delta.x)).abs();
-        if dx1 > dx0 && dx1 > LEASH_X {
-            delta.x = 0.0;
-        }
-        let dy0 = (other.pos.y - t.pos.y).abs();
-        let dy1 = (other.pos.y - (t.pos.y + delta.y)).abs();
-        if dy1 > dy0 && dy1 > LEASH_Y {
-            delta.y = 0.0;
-        }
-    }
-
     fn player_control(&mut self, id: ThingId, t: &mut Thing) {
         let fps = self.fps;
         let Kind::Player(p) = &mut t.kind else { return };
@@ -597,7 +576,6 @@ impl World {
         let slot = p.slot;
         // REMAKE: facing follows the mouse aim (original: facing = movement direction)
         t.angle = p.aim;
-        self.keep_distance(t, slot, &mut delta);
         let np = self.player_collide(t, &mut delta);
         let moved = np != t.pos;
         if moved {

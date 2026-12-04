@@ -152,3 +152,28 @@ fn coop_can_start_alone_and_partner_drops_in() {
     assert!((a.x - b.x).abs() <= 19.0 && (a.y - b.y).abs() <= 13.0, "dropped in within scope");
     assert_eq!(w.player_count, 2);
 }
+
+#[test]
+fn coop_players_roam_freely_without_leash() {
+    // 62×42 open room: far more than the original 19×13 Co-op leash in both directions
+    let mut rows = vec!["#".repeat(62)];
+    for y in 1..41 {
+        let mut r = format!("#{}#", ".".repeat(60));
+        if y == 20 {
+            r.replace_range(31..32, "1");
+        }
+        rows.push(r);
+    }
+    rows.push("#".repeat(62));
+    let map = format!("name = t\n---\n{}\n", rows.join("\n"));
+    let mut w = world(&map, Mode::Coop);
+    w.up.row.zombie_count = 0; // no waves
+    w.up.row.zombie_total = 0;
+    for s in 0..1500 {
+        let f = |buttons| Some(InputFrame { seq: s, buttons, ..Default::default() });
+        w.step([f(btn::RIGHT | btn::DOWN), f(btn::LEFT | btn::UP)]);
+    }
+    let (a, b) = (w.player(0).unwrap().pos, w.player(1).unwrap().pos);
+    assert!((a.x - b.x).abs() > 19.0, "players separate beyond 19 cells horizontally: {a:?} {b:?}");
+    assert!((a.y - b.y).abs() > 13.0, "players separate beyond 13 cells vertically: {a:?} {b:?}");
+}

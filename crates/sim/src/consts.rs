@@ -19,7 +19,8 @@ pub const PLAYER_RESPAWN_INVINCIBLE_DM: i32 = 25;
 pub const PLAYER_RESPAWN_WAIT: f64 = 25.0;
 /// Regen: maxLife / (mFPS * 30) per tick.
 pub const PLAYER_REGEN_SECONDS: f64 = 30.0;
-/// Co-op leash (KeepDistance, Player.as:228-258) and spawn scope (CWorld.as:488-496).
+/// Respawn scope around the partner (CWorld.as:488-496). The original also used it as a Co-op
+/// movement leash (KeepDistance, Player.as:228-258); the remake drops that leash (players roam freely).
 pub const LEASH_X: f64 = 19.0;
 pub const LEASH_Y: f64 = 13.0;
 pub const SPAWN_DIST_MIN_SQR: f64 = 4.0;
