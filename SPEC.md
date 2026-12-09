@@ -108,7 +108,7 @@ music, level layouts or look**:
 | respawn | – | after dead state `4·mFPS` + 25 ticks, at nearest player spawn ≥ 2 cells from partner within 19×13 cells | same delay, at **farthest** spawn still within 19×13 of the other player |
 | respawn invincibility | – | 125 ticks | 25 ticks |
 | on respawn | – | life 200, non-pistol weapons emptied (stay unlocked), pistol selected | same |
-| leash | – | a move may not increase \|dx\| > 19 or \|dy\| > 13 cells from the live partner (CThing_Creature_Player.as:228-258) | – |
+| leash | – | original: a move may not increase \|dx\| > 19 or \|dy\| > 13 cells from the live partner (CThing_Creature_Player.as:228-258). **Remake: dropped, players roam freely** (§9) | – |
 | friendly/self damage | option "Damage" (default on) | option | forced on |
 | pickups on death | zombie on every 5th chained kill, devil always | same | dying player drops one |
 | placed pickup respawn | 30 s | 30 s | 10 s |
@@ -670,7 +670,7 @@ player (no stereo panning). Zombie ambience follows the original's on-screen-cou
 | 2 | arrow/WASD split keyboard, same machine | WASD + mouse per player, online | requested; mouse aim makes shared keyboard impractical |
 | 3 | grenade power = real seconds held | power from cursor distance (same [0.25, 0.75] range) | determinism + mouse UX |
 | 4 | Deathmatch split screen 2×480×480 scaled 0.67 | each client full 640×480 view of own player | online, one screen per player |
-| 5 | Co-op shared midpoint camera | each client's camera follows its own player (smoothing as original); leash kept | online |
+| 5 | Co-op shared midpoint camera | each client's camera follows its own player (smoothing as original); leash dropped (free roaming, §9) | online |
 | 6 | Flash `random()`, wall-clock BFS budget/staleness | seeded Pcg32, tick-based equivalents | determinism, testability |
 | 7 | number-key weapon select only in Single | in all modes; plus wheel/Q/E | each player has a keyboard |
 | 8 | pause: local | online: host-only, pauses both | shared world |
@@ -693,7 +693,7 @@ Unit tests in `crates/sim` (all deterministic, seeded):
   `tDir` when lower, keeps facing otherwise, full-scan cap of 5; diagonal corner-cut rejection; devil LOS
   ignores zombies/walls/barrels, blocked by Solid.
 - **Waves**: level table closed forms for L = 1…100 incl. the L12 devil-cap quirk; level-end condition.
-- **Collision**: player square vs walls slides x-then-y; circle push-out; leash.
+- **Collision**: player square vs walls slides x-then-y; circle push-out; Co-op players separate freely (no leash).
 - **Protocol**: round-trip encode/decode of every `ClientMsg`/`ServerMsg` variant; snapshot delta
   diff/apply reproduces the server world view; room-code alphabet/normalisation.
 - **Replay determinism**: identical seed + input log ⇒ identical world hash after 5 000 ticks.
@@ -724,6 +724,7 @@ Approved at review: all §8 recommendations (original presentation, server-autho
 | close codes | rejections close 1000; protocol violations (undecodable, > 1 KB, > 120 msg/s) close 1008 | |
 | remake constants | muzzle 0.55 forward / 0.12 right / z 0.75; fireball spawn `pos + dir·1.5r`, z 0.84; explosion lingers 8 ticks (keeps the cell occupied for placement like the original animation); player spawns face the map centre | the original kept these in art data |
 | native client | `ws://` only (no TLS); browser builds use `wss://` automatically on https origins | keeps native deps small |
+| Co-op leash | removed: each player moves independently of the partner. The 19×13 scope (`LEASH_X`/`LEASH_Y`) remains for respawn and drop-in placement next to the partner | with one camera per player the leash no longer serves a purpose and only limits movement |
 | dev helpers | `?solo=<map>` (browser) / `--solo=<map>` (native) jumps straight into a solo game | screenshots / quick testing |
 
 Verification performed (Phase 4): `cargo test` (sim unit + integration, worker session tests,
