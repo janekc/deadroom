@@ -13,6 +13,17 @@ fn cr(t: &mut Thing) -> &mut Creature {
     t.kind.creature_mut().expect("creature")
 }
 
+/// The sound of a creature being hit or dying.
+fn hurt_sfx(is_player: bool, devil: bool, dying: bool) -> Sfx {
+    match (is_player, devil, dying) {
+        (true, _, false) => Sfx::PlayerScream,
+        (true, _, true) => Sfx::PlayerDeath,
+        (false, true, _) => Sfx::CreatureHurt,
+        (false, false, false) => Sfx::ZombieHurt,
+        (false, false, true) => Sfx::ZombieDeath,
+    }
+}
+
 impl World {
     pub fn spawn_creature(&mut self, devil: bool, pos: V3, speed: f64) -> ThingId {
         let mut c = if devil {
@@ -160,14 +171,17 @@ impl World {
                 self.clear_collide_cell(t);
                 let v = self.rng.below(2);
                 cr(t).anim.set(if v == 0 { AnimKind::Hit1 } else { AnimKind::Hit2 });
-                self.sound(if is_player { Sfx::PlayerScream } else { Sfx::CreatureHurt }, pos);
+                self.sound(hurt_sfx(is_player, devil, false), pos);
+                if is_player && s == St::ZombieHit {
+                    self.voice(Sfx::ZombieBite, pos);
+                }
                 if self.map.flags_at(pos) & flag::STATIC_IMPASSABLE != 0 {
                     cr(t).delta = V3::ZERO;
                 }
             }
             St::Dying => {
                 let pos = t.pos;
-                self.sound(if is_player { Sfx::PlayerScream } else { Sfx::CreatureHurt }, pos);
+                self.sound(hurt_sfx(is_player, devil, true), pos);
                 self.clear_collide_cell(t);
                 t.flags &= !tflag::COLLIDABLE;
                 t.affect_flags = 0;
@@ -541,6 +555,7 @@ impl World {
             let mut p = t.pos.add(dir(aa).scale(r + r / 2.0));
             p.z = FIREBALL_Z;
             self.spawn_fireball(p, aa, t.gid, dmg, breaker);
+            self.voice(Sfx::DevilSpit, p);
             cr(t).fire_rate_count = 0;
         }
         if end {
